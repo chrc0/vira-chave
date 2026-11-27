@@ -6,6 +6,11 @@ REPO_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SERVER_CONFIG_DIR="${SERVER_CONFIG_DIR:-/opt/virachave}"
 COMPOSE_FILE="${SCRIPT_DIR}/docker-compose.yml"
 
+if command -v flock >/dev/null 2>&1; then
+  exec 9>/tmp/virachave-deploy.lock
+  flock -w 600 9
+fi
+
 cd "${SCRIPT_DIR}"
 
 # Reutiliza .env persistente do servidor quando executado pelo runner
