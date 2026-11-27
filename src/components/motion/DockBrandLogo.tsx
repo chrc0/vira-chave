@@ -23,10 +23,19 @@ const EXPANDED_VIEWBOX = "45 0 655 325";
 const KEY_PIVOT_ORIGIN = "518 173";
 
 /**
+ * Arco de fechamento do anel da chave (#0C5F6E) na região (x: 446..544, y: 187..248)
+ * onde a letra "E" de CHAVE cria um recorte quando a logo completa está aberta.
+ * Em idle (dock fechado), este segmento fica visível para formar a chave inteira (logo_solo),
+ * e faz fade-out suave conforme a chave gira e a letra "E" entra no lugar.
+ */
+const SOLO_KEY_RING_BRIDGE_PATH =
+  "M446.401 207.508 C462 246 508 263 544.445 248.066 L544.506 216.437 C516 230 482 218 471.062 184.243 L439.393 187.407 Z";
+
+/**
  * Logo animada em GSAP para o topo da barra lateral retrátil (Dock).
  * Reproduz a sequência de 6 quadros:
- * - Frame 01 (recolhido): Chave + Capelo em pé (-90°) centralizados na pílula branca.
- * - Frames 02–04 (abrindo): Rotação de 90° da chave até a horizontal com reação física no capelo.
+ * - Frame 01 (recolhido): Chave + Capelo inteiros (logo_solo) em pé (-90°) centralizados na pílula branca.
+ * - Frames 02–04 (abrindo): Rotação de 90° da chave até a horizontal com reação física no capelo e abertura do recorte da letra E.
  * - Frames 05–06 (aberto): Entrada das letras de VIRA (acima da haste) e CHAVE (abaixo da haste).
  */
 export function DockBrandLogo({
@@ -37,6 +46,7 @@ export function DockBrandLogo({
   const scopeRef = useRef<HTMLAnchorElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const keyAssemblyRef = useRef<SVGGElement>(null);
+  const keyRingBridgeRef = useRef<SVGPathElement>(null);
   const capRef = useRef<SVGGElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const isInitializedRef = useRef(false);
@@ -45,23 +55,23 @@ export function DockBrandLogo({
     () => {
       const svgEl = svgRef.current;
       const keyAssemblyEl = keyAssemblyRef.current;
+      const keyRingBridgeEl = keyRingBridgeRef.current;
       const capEl = capRef.current;
-      if (!svgEl || !keyAssemblyEl || !capEl) return;
+      if (!svgEl || !keyAssemblyEl || !keyRingBridgeEl || !capEl) return;
 
       const topLetters =
         svgEl.querySelectorAll<SVGGElement>("[data-top-letter]");
       const bottomLetters =
         svgEl.querySelectorAll<SVGGElement>("[data-bottom-letter]");
 
-      // Estado base fechado (Frame 01):
-      // Definimos svgOrigin UMA única vez sem combinar com x/y no mesmo elemento.
-      // Com pivô em (518, 173) e rotation: -90, o capelo fica no topo (y ≈ 18..175)
-      // e a haste/dentes da chave apontam para baixo (y ≈ 175..625), centralizados em x ≈ 520.
+      // Estado base fechado (Frame 01 - logo_solo):
+      // Chave vertical completa (com a ponte do anel visível, sem buraco da letra E).
       gsap.set(svgEl, { attr: { viewBox: COLLAPSED_VIEWBOX } });
       gsap.set(keyAssemblyEl, {
         svgOrigin: KEY_PIVOT_ORIGIN,
         rotation: -90,
       });
+      gsap.set(keyRingBridgeEl, { autoAlpha: 1 });
       gsap.set(capEl, {
         svgOrigin: KEY_PIVOT_ORIGIN,
         rotation: 0,
@@ -93,6 +103,18 @@ export function DockBrandLogo({
             ease: "power2.inOut",
           },
           0,
+        )
+        // Faz a transição suave da chave inteira (logo_solo) para a chave com recorte
+        // no momento em que a chave termina de girar e a letra "E" vai entrar
+        .fromTo(
+          keyRingBridgeEl,
+          { autoAlpha: 1 },
+          {
+            autoAlpha: 0,
+            duration: 0.18,
+            ease: "power2.inOut",
+          },
+          0.18,
         )
         // Leve inércia secundária no capelo durante o giro
         .to(
@@ -236,6 +258,13 @@ export function DockBrandLogo({
                 d={sub.d}
               />
             ))}
+            {/* Segmento que fecha o anel da chave em idle (logo_solo) e some ao abrir para a letra E encaixar */}
+            <path
+              ref={keyRingBridgeRef}
+              data-key-ring-bridge
+              fill="#0C5F6E"
+              d={SOLO_KEY_RING_BRIDGE_PATH}
+            />
           </g>
           <g ref={capRef} data-key-cap>
             <path
