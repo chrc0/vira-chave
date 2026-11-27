@@ -9,7 +9,7 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from "recharts";
-import { gsap, MOTION_EASE } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 
 interface AreaConfig {
   slug: string;
@@ -68,6 +68,34 @@ const INITIAL_SCORES: Record<string, number> = Object.fromEntries(
   AREAS.map((area) => [area.slug, area.initialScore]),
 );
 
+const DYNAMIC_CYCLE_PROFILES: Array<Record<string, number>> = [
+  INITIAL_SCORES,
+  {
+    comunicacao: 88,
+    design: 84,
+    negocios: 71,
+    saude: 58,
+    sustentabilidade: 67,
+    tecnologia: 69,
+  },
+  {
+    comunicacao: 72,
+    design: 62,
+    negocios: 79,
+    saude: 87,
+    sustentabilidade: 91,
+    tecnologia: 63,
+  },
+  {
+    comunicacao: 65,
+    design: 79,
+    negocios: 74,
+    saude: 61,
+    sustentabilidade: 64,
+    tecnologia: 92,
+  },
+];
+
 const PRESET_PROFILES: Array<{
   id: string;
   label: string;
@@ -112,22 +140,18 @@ const PRESET_PROFILES: Array<{
   },
 ];
 
-function nextRandomScore(current: number): number {
-  const delta = Math.floor(Math.random() * 35) - 17;
-  const candidate = Math.max(42, Math.min(96, current + delta));
-  return Math.abs(candidate - current) < 6
-    ? Math.max(42, Math.min(96, current + (current > 70 ? -14 : 14)))
-    : candidate;
-}
-
 export function AffinityPreviewCard() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const barRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const numberRefs = useRef<Record<string, HTMLSpanElement | null>>({});
-  const displayValuesRef = useRef<Record<string, number>>({ ...INITIAL_SCORES });
-  const tweensRef = useRef<gsap.core.Tween[]>([]);
+  const animatedValuesRef = useRef<Record<string, number>>({
+    ...INITIAL_SCORES,
+  });
+  const masterTweenRef = useRef<gsap.core.Tween | null>(null);
+  const dynamicStepRef = useRef<number>(0);
 
-  const [scores, setScores] = useState<Record<string, number>>(INITIAL_SCORES);
+  const [targetScores, setTargetScores] =
+    useState<Record<string, number>>(INITIAL_SCORES);
+  const [renderedScores, setRenderedScores] =
+    useState<Record<string, number>>(INITIAL_SCORES);
   const [activePreset, setActivePreset] = useState<string>("auto");
   const [isVisible, setIsVisible] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState<boolean>(() => {
@@ -162,10 +186,7 @@ export function AffinityPreviewCard() {
     return () => {
       mediaQuery.removeEventListener("change", onMediaChange);
       observer?.disconnect();
-      for (const tween of tweensRef.current) {
-        tween.kill();
-      }
-      tweensRef.current = [];
+      masterTweenRef.current?.kill();
     };
   }, []);
 
@@ -175,103 +196,76 @@ export function AffinityPreviewCard() {
     }
 
     const intervalId = window.setInterval(() => {
-      setScores((prev) => {
-        const next: Record<string, number> = {};
-        for (const area of AREAS) {
-          next[area.slug] = nextRandomScore(
-            prev[area.slug] ?? area.initialScore,
-          );
-        }
-        return next;
-      });
-    }, 2200);
+      dynamicStepRef.current =
+        (dynamicStepRef.current + 1) % DYNAMIC_CYCLE_PROFILES.length;
+      setTargetScores(DYNAMIC_CYCLE_PROFILES[dynamicStepRef.current]);
+    }, 3400);
 
     return () => {
       window.clearInterval(intervalId);
     };
   }, [isVisible, prefersReduced, activePreset]);
 
-  const topAreas = useMemo(() => {
-    return [...AREAS]
-      .sort(
-        (a, b) =>
-          (scores[b.slug] ?? b.initialScore) -
-          (scores[a.slug] ?? a.initialScore),
-      )
-      .slice(0, 3);
-  }, [scores]);
-
+  // Interpola continuamente todas as 6 dimensões em GSAP (60fps) para que o polígono
+  // do radar, as barras e os números deslizem de forma orgânica e sem saltos.
   useEffect(() => {
-    for (const tween of tweensRef.current) {
-      tween.kill();
-    }
-    tweensRef.current = [];
+    masterTweenRef.current?.kill();
 
     if (prefersReduced) {
-      for (const area of topAreas) {
-        const score = scores[area.slug] ?? area.initialScore;
-        const barEl = barRefs.current[area.slug];
-        const numEl = numberRefs.current[area.slug];
-        if (barEl) {
-          gsap.set(barEl, { scaleX: score / 100 });
-        }
-        if (numEl) {
-          numEl.textContent = `${score}%`;
-        }
-        displayValuesRef.current[area.slug] = score;
-      }
+      animatedValuesRef.current = { ...targetScores };
+      setRenderedScores({ ...targetScores });
       return;
     }
 
-    const nextTweens: gsap.core.Tween[] = [];
+    const proxy = animatedValuesRef.current;
+    masterTweenRef.current = gsap.to(proxy, {
+      ...targetScores,
+      duration: 1.15,
+      ease: "sine.inOut",
+      overwrite: true,
+      onUpdate: () => {
+        setRenderedScores({
+          comunicacao: proxy.comunicacao,
+          design: proxy.design,
+          negocios: proxy.negocios,
+          saude: proxy.saude,
+          sustentabilidade: proxy.sustentabilidade,
+          tecnologia: proxy.tecnologia,
+        });
+      },
+    });
 
-    for (const area of topAreas) {
-      const targetScore = scores[area.slug] ?? area.initialScore;
-      const barEl = barRefs.current[area.slug];
-      const numEl = numberRefs.current[area.slug];
+    return () => {
+      masterTweenRef.current?.kill();
+    };
+  }, [targetScores, prefersReduced]);
 
-      if (barEl) {
-        nextTweens.push(
-          gsap.to(barEl, {
-            scaleX: targetScore / 100,
-            duration: 0.65,
-            ease: MOTION_EASE.enter,
-            transformOrigin: "left center",
-          }),
-        );
-      }
-
-      if (numEl) {
-        const counter = {
-          val: displayValuesRef.current[area.slug] ?? targetScore,
-        };
-        nextTweens.push(
-          gsap.to(counter, {
-            val: targetScore,
-            duration: 0.65,
-            ease: MOTION_EASE.enter,
-            onUpdate: () => {
-              const rounded = Math.round(counter.val);
-              displayValuesRef.current[area.slug] = rounded;
-              numEl.textContent = `${rounded}%`;
-            },
-          }),
-        );
-      }
-    }
-
-    tweensRef.current = nextTweens;
-  }, [scores, prefersReduced, topAreas]);
+  // Ordena pelo perfil-alvo para que as 3 áreas em destaque troquem de posição
+  // com uma transição CSS fluida de layout, sem piscar durante a interpolação.
+  const topAreaSlugs = useMemo(() => {
+    return [...AREAS]
+      .sort(
+        (a, b) =>
+          (targetScores[b.slug] ?? b.initialScore) -
+          (targetScores[a.slug] ?? a.initialScore),
+      )
+      .slice(0, 3)
+      .map((a) => a.slug);
+  }, [targetScores]);
 
   const chartData = AREAS.map((area) => ({
     name: area.chartLabel,
-    score: scores[area.slug] ?? area.initialScore,
+    score: Math.round(renderedScores[area.slug] ?? area.initialScore),
   }));
 
   function handleSelectPreset(preset: (typeof PRESET_PROFILES)[number]) {
     setActivePreset(preset.id);
     if (preset.scores) {
-      setScores(preset.scores);
+      setTargetScores(preset.scores);
+    } else {
+      dynamicStepRef.current =
+        (dynamicStepRef.current + 1) % DYNAMIC_CYCLE_PROFILES.length;
+      setTargetScores(DYNAMIC_CYCLE_PROFILES[dynamicStepRef.current]);
     }
   }
 
@@ -290,9 +284,9 @@ export function AffinityPreviewCard() {
               type="button"
               onClick={() => handleSelectPreset(preset)}
               aria-pressed={isActive}
-              className={`min-h-11 rounded-full border-[1.5px] px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-9 sm:px-3 ${
+              className={`min-h-11 cursor-pointer rounded-full border-[1.5px] px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ease-out sm:min-h-9 sm:px-3 ${
                 isActive
-                  ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_28%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] text-[var(--stage-discover-ink)]"
+                  ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_28%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] text-[var(--stage-discover-ink)] shadow-2xs"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:bg-[var(--bg-surface-subtle)] hover:text-[var(--ink-primary)]"
               }`}
             >
@@ -323,11 +317,10 @@ export function AffinityPreviewCard() {
               name="Afinidade"
               dataKey="score"
               stroke="var(--chart-1)"
+              strokeWidth={2}
               fill="var(--chart-1)"
               fillOpacity={0.28}
-              isAnimationActive={!prefersReduced}
-              animationDuration={650}
-              animationEasing="ease-out"
+              isAnimationActive={false}
             />
           </RadarChart>
         </ResponsiveContainer>
@@ -346,7 +339,7 @@ export function AffinityPreviewCard() {
             {AREAS.map((area) => (
               <tr key={area.slug}>
                 <td>{area.barLabel}</td>
-                <td>{scores[area.slug] ?? area.initialScore}%</td>
+                <td>{Math.round(targetScores[area.slug] ?? area.initialScore)}%</td>
               </tr>
             ))}
           </tbody>
@@ -357,36 +350,47 @@ export function AffinityPreviewCard() {
         <p className="text-xs font-semibold text-[var(--ink-muted)]">
           Áreas em destaque neste perfil
         </p>
-        {topAreas.map((area) => {
-          const currentScore = scores[area.slug] ?? area.initialScore;
-          return (
-            <div key={area.slug} className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)]">
-                <span>{area.barLabel}</span>
-                <span
-                  ref={(el) => {
-                    numberRefs.current[area.slug] = el;
-                  }}
-                  className="font-mono tabular-nums text-[var(--ink-muted)]"
-                >
-                  {currentScore}%
-                </span>
+
+        <div className="relative h-[132px] overflow-hidden">
+          {AREAS.map((area) => {
+            const rankIndex = topAreaSlugs.indexOf(area.slug);
+            const isTop = rankIndex !== -1;
+            const currentVal = renderedScores[area.slug] ?? area.initialScore;
+            const roundedVal = Math.round(currentVal);
+            const yOffset = isTop ? rankIndex * 46 : 144;
+
+            return (
+              <div
+                key={area.slug}
+                aria-hidden={!isTop}
+                style={{
+                  transform: `translate3d(0, ${yOffset}px, 0)`,
+                }}
+                className={`absolute inset-x-0 top-0 space-y-1.5 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  isTop
+                    ? "pointer-events-auto opacity-100"
+                    : "pointer-events-none opacity-0"
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)]">
+                  <span>{area.barLabel}</span>
+                  <span className="font-mono tabular-nums text-[var(--ink-muted)]">
+                    {roundedVal}%
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                  <div
+                    style={{
+                      transform: `scaleX(${Math.max(0, Math.min(1, currentVal / 100))})`,
+                      transformOrigin: "left center",
+                    }}
+                    className={`h-full w-full rounded-full ${area.barColor}`}
+                  />
+                </div>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
-                <div
-                  ref={(el) => {
-                    barRefs.current[area.slug] = el;
-                  }}
-                  style={{
-                    transform: `scaleX(${currentScore / 100})`,
-                    transformOrigin: "left center",
-                  }}
-                  className={`h-full w-full rounded-full ${area.barColor}`}
-                />
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
