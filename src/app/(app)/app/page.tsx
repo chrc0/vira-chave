@@ -18,19 +18,9 @@ import {
 } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { requireRole, STUDENT_PORTAL_ROLES } from "@/lib/rbac";
-import {
-  resolveStageFromMilestones,
-  type StudentStage,
-} from "@/lib/student/stage";
+import type { StudentStage } from "@/lib/student/stage";
 
 export const dynamic = "force-dynamic";
-
-const STAGE_LABEL: Record<StudentStage, string> = {
-  DESCOBRIR: "Descobrir",
-  APRENDER: "Aprender",
-  EXPERIMENTAR: "Experimentar",
-  CONSTRUIR: "Construir",
-};
 
 function parseTopAreas(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -102,14 +92,6 @@ export default async function StudentDashboardPage() {
     standalonePortfolioCount + challengeSubmissionsCount;
   const hasDiscovery = Boolean(latestDiscovery);
   const hasActiveShareLink = Boolean(activeShareLink);
-
-  const currentStage = resolveStageFromMilestones({
-    portfolioCount: standalonePortfolioCount,
-    challengeSubmissionCount: challengeSubmissionsCount,
-    activeCourseCount: inProgressCourses + completedCourses,
-    hasDiscovery,
-    hasActiveShareLink,
-  });
 
   const areaNameBySlug = new Map(macroAreas.map((a) => [a.slug, a.name]));
   const topAreaItems = parseTopAreas(latestDiscovery?.topAreas)
@@ -187,10 +169,8 @@ export default async function StudentDashboardPage() {
   const firstName = user?.name?.split(" ")[0];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-8">
       <PageHeader
-        stage={currentStage}
-        stageLabel={`Etapa atual: ${STAGE_LABEL[currentStage]}`}
         title={firstName ? `Olá, ${firstName}` : "Seu percurso"}
         subtitle="Acompanhe onde você parou e avance livremente pelas quatro etapas."
       />
@@ -199,18 +179,18 @@ export default async function StudentDashboardPage() {
 
       <section
         aria-labelledby="recommended-next-heading"
-        className="rounded-2xl bg-[var(--brand-primary-deep)] p-6 text-white sm:p-7"
+        className="rounded-2xl bg-[var(--brand-primary-deep)] p-5 text-white sm:p-7"
       >
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-[58ch] space-y-2.5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+          <div className="max-w-[58ch] space-y-2">
             <StagePill stage={nextStage} showIcon size="md" />
             <h2
               id="recommended-next-heading"
-              className="font-display text-xl font-bold leading-snug text-white sm:text-2xl"
+              className="font-display text-lg font-bold leading-snug text-white sm:text-2xl"
             >
               {nextTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-[var(--brand-primary-ink-on-dark)]">
+            <p className="text-xs leading-relaxed text-[var(--brand-primary-ink-on-dark)] sm:text-sm">
               {nextDescription}
             </p>
           </div>
@@ -219,7 +199,7 @@ export default async function StudentDashboardPage() {
             href={nextHref}
             variant="secondary"
             size="lg"
-            className="shrink-0 bg-white text-[var(--brand-primary-deep)] hover:bg-[var(--bg-canvas)]"
+            className="w-full shrink-0 justify-center bg-white text-[var(--brand-primary-deep)] hover:bg-[var(--bg-canvas)] sm:w-auto"
             rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
           >
             {nextLabel}

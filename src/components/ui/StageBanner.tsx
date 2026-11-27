@@ -56,7 +56,7 @@ export function StageBanner({
     <section
       aria-labelledby={headingId}
       className={cn(
-        "relative overflow-hidden rounded-t-2xl px-6 pt-6 pb-14 sm:px-7 sm:pt-7 sm:pb-16",
+        "relative overflow-hidden rounded-t-2xl px-4 pt-4 pb-9 sm:px-7 sm:pt-7 sm:pb-16",
         styles.bg,
         className,
       )}
@@ -70,16 +70,16 @@ export function StageBanner({
       />
       <BannerMountains stage={stage} />
 
-      <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-2.5">
+      <div className="relative z-10 flex flex-col gap-3 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-1.5 sm:space-y-2.5">
           <h1
             id={headingId}
-            className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
+            className="font-display text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
           >
             {title}
           </h1>
           {subtitle ? (
-            <p className={cn("max-w-[60ch] text-sm leading-relaxed", styles.subtitle)}>
+            <p className={cn("max-w-[60ch] text-xs leading-relaxed sm:text-sm", styles.subtitle)}>
               {subtitle}
             </p>
           ) : null}

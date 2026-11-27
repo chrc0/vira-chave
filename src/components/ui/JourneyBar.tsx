@@ -105,11 +105,11 @@ export function JourneyBar({
     <nav
       aria-label="Progresso nas 4 etapas da jornada"
       className={cn(
-        "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-6",
+        "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3 sm:px-6 sm:py-4",
         className,
       )}
     >
-      <ol className="grid grid-cols-2 gap-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
+      <ol className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
         {resolvedSteps.map((step, index) => {
           const isCurrent = step.status === "current";
           const isComplete = step.status === "complete";
@@ -119,18 +119,18 @@ export function JourneyBar({
             <li
               key={step.key}
               className={cn(
-                "flex items-center gap-3",
+                "flex items-center gap-2.5 sm:gap-3",
                 !isLast && "lg:flex-1",
               )}
             >
               <Link
                 href={step.href}
                 aria-current={isCurrent ? "step" : undefined}
-                className="group flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-1.5 py-1 transition-colors hover:bg-[var(--bg-surface-subtle)]/60"
+                className="group flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-[var(--bg-surface-subtle)]/60 sm:gap-3"
               >
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-transform group-hover:scale-105",
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-transform group-hover:scale-105 sm:h-9 sm:w-9",
                     isComplete
                       ? step.completeCircle
                       : isCurrent
@@ -148,12 +148,12 @@ export function JourneyBar({
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] sm:text-xs">
                     Etapa {step.number}
                   </span>
                   <span
                     className={cn(
-                      "block text-sm font-semibold",
+                      "block text-xs font-semibold sm:text-sm",
                       isCurrent || isComplete
                         ? "text-[var(--ink-primary)]"
                         : "text-[var(--ink-secondary)]",

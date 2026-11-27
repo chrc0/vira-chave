@@ -66,7 +66,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border-[1.5px] font-semibold leading-none tracking-tight select-none",
+        "inline-flex items-center rounded-full border-[1.5px] font-semibold leading-tight tracking-tight select-none",
         size === "md"
           ? "gap-1.5 px-3 py-1.5 text-xs"
           : "gap-1.5 px-2.5 py-1 text-xs",

@@ -17,7 +17,7 @@ export interface MacroAreaFilterBarProps {
 }
 
 const CHIP_BASE_CLASS =
-  "min-h-11 inline-flex shrink-0 items-center gap-2 rounded-full border-[1.5px] px-4 py-2 text-sm font-semibold transition-colors duration-150";
+  "min-h-10 sm:min-h-11 inline-flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-full border-[1.5px] px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-colors duration-150";
 const CHIP_ACTIVE_CLASS =
   "border-[color-mix(in_srgb,var(--brand-primary)_28%,var(--brand-primary-border))] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]";
 const CHIP_INACTIVE_CLASS =
@@ -38,7 +38,10 @@ export function MacroAreaFilterBar({
   const isRecommendedFilter = activeArea === "recomendadas";
 
   return (
-    <nav aria-label={ariaLabel} className="flex flex-wrap items-center gap-2">
+    <nav
+      aria-label={ariaLabel}
+      className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+    >
       <Link
         href={basePath}
         scroll={false}

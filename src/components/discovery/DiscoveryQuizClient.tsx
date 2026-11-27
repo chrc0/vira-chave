@@ -583,26 +583,26 @@ export function DiscoveryQuizClient({
                 Nenhuma macroárea cadastrada no momento.
               </Alert>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {macroAreas.map((area) => {
                   const selectedLevel = selfPractice[area.slug];
                   return (
-                    <Card key={area.id} as="div" className="p-6 sm:p-7">
+                    <Card key={area.id} as="div" className="p-4 sm:p-6">
                       <fieldset className="min-w-0">
-                        <legend className="font-display text-base font-semibold text-[var(--ink-primary)]">
+                        <legend className="font-display text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
                           {area.name}
                         </legend>
-                        <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                        <p className="mt-1 text-xs text-[var(--ink-muted)] sm:text-sm">
                           {area.description}
                         </p>
 
-                        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:mt-4 sm:gap-2.5">
                           {SELF_PRACTICE_OPTIONS.map((option) => {
                             const isSelected = selectedLevel === option.value;
                             return (
                               <label
                                 key={option.value}
-                                className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] px-3 py-2.5 text-center text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--stage-discover-ink)] ${
+                                className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] px-2 py-2 text-center text-xs leading-tight transition-colors sm:px-3 sm:py-2.5 sm:text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--stage-discover-ink)] ${
                                   isSelected
                                     ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_42%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] font-semibold text-[var(--stage-discover-ink)]"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/60 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-subtle)]"
@@ -776,82 +776,70 @@ export function DiscoveryQuizClient({
                 return (
                   <div
                     key={area.slug}
-                    className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/45 p-4 transition-colors hover:border-[var(--border-strong)]"
+                    className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/45 p-3.5 transition-colors hover:border-[var(--border-strong)] sm:p-4"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2.5">
-                      <div className="min-w-0 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <DiscoverySoftPill tone="discover" mono>
-                            #{index + 1}
-                          </DiscoverySoftPill>
-                          <p className="font-display text-sm font-bold text-[var(--ink-primary)]">
-                            {area.name}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {readiness === "PRONTO_PARA_EXPERIMENTAR" ? (
-                            <DiscoverySoftPill
-                              tone="experiment"
-                              icon={<FlaskConical className="h-3.5 w-3.5" />}
-                            >
-                              Pronto para experimentar
-                            </DiscoverySoftPill>
-                          ) : (
-                            <DiscoverySoftPill
-                              tone="learn"
-                              icon={<BookOpen className="h-3.5 w-3.5" />}
-                            >
-                              Potencial para trilha
-                            </DiscoverySoftPill>
-                          )}
-
-                          {areaDelta?.isNewInTop3 ? (
-                            <DiscoverySoftPill
-                              tone="brand"
-                              icon={<Sparkles className="h-3.5 w-3.5" />}
-                            >
-                              Novo no Top 3
-                            </DiscoverySoftPill>
-                          ) : null}
-
-                          {areaDelta && areaDelta.delta !== null ? (
-                            <DiscoverySoftPill
-                              tone={
-                                areaDelta.delta > 0 ? "success" : "neutral"
-                              }
-                              mono
-                            >
-                              {areaDelta.delta > 0
-                                ? `+${areaDelta.delta}`
-                                : areaDelta.delta}{" "}
-                              pts
-                            </DiscoverySoftPill>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <DiscoverySoftPill tone="neutral" mono>
-                          Prática: {provenScore}%
-                        </DiscoverySoftPill>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
                         <DiscoverySoftPill tone="discover" mono>
-                          {affinityScore}%
+                          #{index + 1}
                         </DiscoverySoftPill>
+                        <p className="font-display text-sm font-bold text-[var(--ink-primary)]">
+                          {area.name}
+                        </p>
                       </div>
+
+                      {readiness === "PRONTO_PARA_EXPERIMENTAR" ? (
+                        <DiscoverySoftPill
+                          tone="experiment"
+                          icon={<FlaskConical className="h-3.5 w-3.5" />}
+                        >
+                          Pronto para experimentar
+                        </DiscoverySoftPill>
+                      ) : (
+                        <DiscoverySoftPill
+                          tone="learn"
+                          icon={<BookOpen className="h-3.5 w-3.5" />}
+                        >
+                          Potencial para trilha
+                        </DiscoverySoftPill>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--ink-secondary)]">
+                      <span className="font-mono font-semibold text-[var(--stage-discover-ink)] tabular-nums">
+                        Afinidade: {affinityScore}%
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--border-strong)]">
+                        ·
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        Prática: {provenScore}%
+                      </span>
+                      {areaDelta && areaDelta.delta !== null ? (
+                        <span className="font-mono font-medium text-[var(--status-success-ink)] tabular-nums">
+                          ({areaDelta.delta > 0 ? `+${areaDelta.delta}` : areaDelta.delta} pts)
+                        </span>
+                      ) : null}
+                      {areaDelta?.isNewInTop3 ? (
+                        <DiscoverySoftPill
+                          tone="brand"
+                          icon={<Sparkles className="h-3.5 w-3.5" />}
+                        >
+                          Novo no Top 3
+                        </DiscoverySoftPill>
+                      ) : null}
                     </div>
 
                     {area.entryRoles.length > 0 ? (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {area.entryRoles.map((role) => (
-                          <DiscoverySoftPill key={role} tone="neutral">
-                            {role}
-                          </DiscoverySoftPill>
-                        ))}
-                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                        <span className="font-medium text-[var(--ink-secondary)]">
+                          Funções de entrada:
+                        </span>{" "}
+                        {area.entryRoles.join(" · ")}
+                      </p>
                     ) : null}
 
-                    <div>
+                    <div className="pt-0.5">
                       <ButtonLink
                         href={ctaHref}
                         variant="secondary"

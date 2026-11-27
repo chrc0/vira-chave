@@ -361,22 +361,23 @@ export function TrackCoursesClient({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
                       <a
                         href={course.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => void handleStartCourse(course)}
                         aria-label={`Acessar curso ${course.title} (abre em nova aba)`}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)]"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)] sm:px-4 sm:text-sm"
                       >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Acessar curso</span>
                       </a>
 
                       <Button
                         type="button"
                         variant="primary"
+                        className="w-full sm:w-auto"
                         aria-expanded={isFormOpen}
                         aria-controls={formId}
                         onClick={() =>
