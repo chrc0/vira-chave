@@ -91,8 +91,6 @@ export default async function DesafioDetalhePage({
           </div>
 
           <PageHeader
-            stage="EXPERIMENTAR"
-            stageLabel="Etapa 3 · Experimentar"
             title={challenge.title}
           />
           <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--ink-secondary)]">

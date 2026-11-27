@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { BannerMountains } from "@/components/motion/BannerMountains";
 import { cn } from "@/lib/cn";
-import { StagePill, type StageKey } from "./StagePill";
+import type { StageKey } from "./StagePill";
 
 const STAGE_BANNER_STYLES: Record<
   StageKey,
@@ -31,7 +31,6 @@ const STAGE_BANNER_STYLES: Record<
 
 export interface StageBannerProps {
   stage: StageKey;
-  stageLabel?: string;
   title: string;
   subtitle?: string;
   actions?: ReactNode;
@@ -44,7 +43,6 @@ export interface StageBannerProps {
  */
 export function StageBanner({
   stage,
-  stageLabel,
   title,
   subtitle,
   actions,
@@ -74,7 +72,6 @@ export function StageBanner({
 
       <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2.5">
-          <StagePill stage={stage} label={stageLabel} showIcon size="md" />
           <h1
             id={headingId}
             className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"

@@ -59,7 +59,6 @@ export default async function PortfolioPage() {
     <div className="space-y-6">
       <StageBanner
         stage="CONSTRUIR"
-        stageLabel="Etapa 4 · Construir"
         title="Meu Portfólio"
         subtitle="Organize seus projetos e evidências com controle total sobre o que você compartilha."
       />

@@ -79,7 +79,6 @@ export default async function ExperimentarPage({
     <div className="space-y-6">
       <StageBanner
         stage="EXPERIMENTAR"
-        stageLabel="Etapa 3 · Experimentar"
         title="Desafios Práticos"
         subtitle="Resolva desafios reais por área e salve suas entregas diretamente no seu portfólio."
       />

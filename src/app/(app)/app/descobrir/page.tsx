@@ -169,7 +169,6 @@ export default async function DescobrirPage() {
       header={
         <StageBanner
           stage="DESCOBRIR"
-          stageLabel="Etapa 1 · Descobrir"
           title="Descubra suas afinidades"
           subtitle="Responda cenários práticos e informe seu ponto de partida para gerar seu perfil de prontidão."
         />

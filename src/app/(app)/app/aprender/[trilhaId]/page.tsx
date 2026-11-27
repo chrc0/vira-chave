@@ -86,8 +86,6 @@ export default async function TrilhaDetailPage({
             </Badge>
           </div>
           <PageHeader
-            stage="APRENDER"
-            stageLabel="Etapa 2 · Aprender"
             title={track.title}
             subtitle={track.description}
           />

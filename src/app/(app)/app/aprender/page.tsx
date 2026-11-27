@@ -85,7 +85,6 @@ export default async function AprenderPage({
     <div className="space-y-6">
       <StageBanner
         stage="APRENDER"
-        stageLabel="Etapa 2 · Aprender"
         title="Trilhas de Aprendizagem"
         subtitle="Cursos curtos e gratuitos organizados por área para você desenvolver novas habilidades no seu ritmo."
       />
