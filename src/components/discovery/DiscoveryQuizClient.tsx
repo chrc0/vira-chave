@@ -525,7 +525,7 @@ export function DiscoveryQuizClient({
                                 return (
                                   <label
                                     key={option.id}
-                                    className={`relative flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] px-4 py-3 text-left text-sm transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--brand-primary)] ${
+                                    className={`relative flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] px-4 py-3 text-left text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--stage-discover-ink)] ${
                                       isSelected
                                         ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_42%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] font-semibold text-[var(--stage-discover-ink)]"
                                         : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/60 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-subtle)]"
@@ -602,7 +602,7 @@ export function DiscoveryQuizClient({
                             return (
                               <label
                                 key={option.value}
-                                className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] px-3 py-2.5 text-center text-sm transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--brand-primary)] ${
+                                className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] px-3 py-2.5 text-center text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--stage-discover-ink)] ${
                                   isSelected
                                     ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_42%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] font-semibold text-[var(--stage-discover-ink)]"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/60 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-subtle)]"

@@ -410,7 +410,7 @@ export function ScenarioFlashcardDeck({
     <div
       ref={deckScopeRef}
       onKeyDown={handleDeckKeyDown}
-      className="relative mx-auto w-full min-w-0 max-w-lg space-y-4 overflow-x-clip"
+      className="relative mx-auto w-full min-w-0 max-w-lg space-y-4"
     >
       <div role="status" aria-live="polite" className="sr-only">
         Cenário {index + 1} de {total}: {front.prompt}
@@ -485,9 +485,9 @@ export function ScenarioFlashcardDeck({
             <label
               key={option.id}
               data-option-item
-              className={`relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[13px] leading-snug transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--brand-primary)] ${
+              className={`relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border-[1.5px] px-3.5 py-2.5 text-left text-[13px] leading-snug transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--stage-discover-ink)] ${
                 isSelected
-                  ? "border-[var(--stage-discover-ink)] bg-[var(--stage-discover-bg)] font-semibold text-[var(--stage-discover-ink)] ring-1 ring-[var(--stage-discover-ink)]"
+                  ? "border-[var(--stage-discover-ink)] bg-[var(--stage-discover-bg)] font-semibold text-[var(--stage-discover-ink)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-subtle)]/60"
               } ${isAnimating ? "pointer-events-none" : ""}`}
             >
