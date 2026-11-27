@@ -37,6 +37,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui";
+import { DockBrandLogo } from "@/components/motion/DockBrandLogo";
 import { cn } from "@/lib/cn";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import {
@@ -356,16 +357,7 @@ export function AppNav({
             )}
           >
             <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-2.5">
-              <BrandLogo
-                href={homeHref}
-                variant="dock"
-                showText={isExpanded}
-                className={
-                  isExpanded
-                    ? "w-full gap-2.5 px-1.5"
-                    : "mx-auto w-11 justify-center"
-                }
-              />
+              <DockBrandLogo href={homeHref} expanded={isExpanded} />
 
               <div className="relative min-h-0 flex-1">
                 <nav
