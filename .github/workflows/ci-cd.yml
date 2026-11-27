@@ -54,6 +54,22 @@ jobs:
       group: production-deploy
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Checkout repository via Git (IPv4)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ ! -d .git ]; then
+            git init
+          fi
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "$REPO_URL"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n\r')"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" \
+              fetch --ipv4 --no-tags --prune --depth=1 origin "$TARGET_SHA"
+          git checkout --force FETCH_HEAD
+          git clean -fdx -e infra/server/.env
       - name: Deploy via Docker Compose
         run: bash infra/server/deploy.sh
