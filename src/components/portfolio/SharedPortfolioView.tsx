@@ -65,22 +65,22 @@ export function SharedPortfolioView({
   return (
     <div className="space-y-4">
       <Card as="section" padding={compact ? "md" : "lg"}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
             <div
               aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary-deep)] font-display text-base font-bold text-white sm:h-14 sm:w-14 sm:text-lg"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary-deep)] font-display text-sm font-bold text-white sm:h-14 sm:w-14 sm:text-lg"
             >
               {initials || "VC"}
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <BrandLogo subtitle="Portfólio Compartilhado" />
               {compact ? (
-                <p className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-xl">
+                <p className="truncate font-display text-base font-bold tracking-tight text-[var(--ink-primary)] sm:text-xl">
                   {portfolio.studentDisplayName}
                 </p>
               ) : (
-                <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                <h1 className="truncate font-display text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
                   {portfolio.studentDisplayName}
                 </h1>
               )}

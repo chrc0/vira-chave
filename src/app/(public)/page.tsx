@@ -273,9 +273,9 @@ export default function LandingPage() {
 
             <div
               data-motion-item
-              className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-6"
+              className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-6"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <h3 className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Portfólio compartilhável do estudante
@@ -290,6 +290,7 @@ export default function LandingPage() {
                   href={`/p/${DEMO_PORTFOLIO_TOKEN}`}
                   variant="outline"
                   size="sm"
+                  className="self-start shrink-0"
                   rightIcon={
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   }

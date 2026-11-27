@@ -25,7 +25,7 @@ export function BrandLogo({
   const isDock = variant === "dock";
 
   const content = (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
       <span
         aria-hidden="true"
         className={cn(
@@ -45,7 +45,7 @@ export function BrandLogo({
             aria-hidden="true"
             className={cn(
               "w-auto select-none",
-              isDock ? "h-9 sm:h-10" : "h-9 sm:h-10",
+              subtitle ? "h-7 sm:h-9" : "h-8 sm:h-10",
             )}
           >
             <g data-word="VIRA">
@@ -125,7 +125,7 @@ export function BrandLogo({
       {showText && subtitle ? (
         <span
           className={cn(
-            "border-l pl-2.5 text-xs font-semibold tracking-tight",
+            "border-l pl-2 text-[11px] leading-tight font-semibold tracking-tight sm:pl-2.5 sm:text-xs",
             isDock
               ? "border-white/25 text-white/90"
               : "border-[var(--border-subtle)] text-[var(--ink-muted)]",
