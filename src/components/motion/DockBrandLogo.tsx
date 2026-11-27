@@ -18,7 +18,7 @@ export interface DockBrandLogoProps {
   className?: string;
 }
 
-const COLLAPSED_VIEWBOX = "140 -175 445 550";
+const COLLAPSED_VIEWBOX = "315 -140 410 560";
 const EXPANDED_VIEWBOX = "45 0 655 325";
 const KEY_PIVOT_ORIGIN = "518 173";
 
@@ -38,8 +38,8 @@ export function DockBrandLogo({
   const svgRef = useRef<SVGSVGElement>(null);
   const keyAssemblyRef = useRef<SVGGElement>(null);
   const capRef = useRef<SVGGElement>(null);
-  const isFirstRenderRef = useRef(true);
-  const activeTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const isInitializedRef = useRef(false);
 
   useGSAP(
     () => {
@@ -53,176 +53,106 @@ export function DockBrandLogo({
       const bottomLetters =
         svgEl.querySelectorAll<SVGGElement>("[data-bottom-letter]");
 
-      activeTimelineRef.current?.kill();
+      // Estado base fechado (Frame 01):
+      // Definimos svgOrigin UMA única vez sem combinar com x/y no mesmo elemento,
+      // evitando o acúmulo de offset interno do GSAP em múltiplos hovers.
+      gsap.set(svgEl, { attr: { viewBox: COLLAPSED_VIEWBOX } });
+      gsap.set(keyAssemblyEl, {
+        svgOrigin: KEY_PIVOT_ORIGIN,
+        rotation: -90,
+      });
+      gsap.set(capEl, {
+        svgOrigin: KEY_PIVOT_ORIGIN,
+        rotation: 0,
+      });
+      gsap.set(topLetters, { opacity: 0, y: 34 });
+      gsap.set(bottomLetters, { opacity: 0, y: -34 });
 
-      const applyImmediateState = (isOpen: boolean) => {
-        if (isOpen) {
-          gsap.set(svgEl, { attr: { viewBox: EXPANDED_VIEWBOX } });
-          gsap.set(keyAssemblyEl, {
+      // Timeline única reversível (Frame 01 <-> Frame 06)
+      const tl = gsap.timeline({ paused: true });
+
+      // Frames 01 → 04: gira a chave de -90° (vertical) para 0° (horizontal)
+      // enquanto o viewBox abre da chave centralizada para o logo completo
+      tl.to(
+        svgEl,
+        {
+          attr: { viewBox: EXPANDED_VIEWBOX },
+          duration: 0.42,
+          ease: "power2.inOut",
+        },
+        0,
+      )
+        .to(
+          keyAssemblyEl,
+          {
             rotation: 0,
-            x: 0,
+            duration: 0.42,
+            ease: "power2.inOut",
+          },
+          0,
+        )
+        // Leve inércia secundária no capelo durante o giro (sem x/y para não deslocar o pivô)
+        .to(
+          capEl,
+          {
+            keyframes: [
+              { rotation: -9, duration: 0.16, ease: "power1.out" },
+              { rotation: 4, duration: 0.16, ease: "power1.inOut" },
+              { rotation: 0, duration: 0.14, ease: "power2.out" },
+            ],
+          },
+          0.02,
+        )
+        // Frames 05 → 06: entrada das letras de VIRA (emergindo para cima da haste)
+        // e CHAVE (emergindo para baixo da haste e encaixando nos dentes)
+        .to(
+          topLetters,
+          {
+            opacity: 1,
             y: 0,
-            scale: 1,
-            svgOrigin: KEY_PIVOT_ORIGIN,
-          });
-          gsap.set(capEl, {
-            rotation: 0,
-            x: 0,
+            duration: 0.28,
+            stagger: 0.035,
+            ease: "back.out(1.7)",
+          },
+          0.22,
+        )
+        .to(
+          bottomLetters,
+          {
+            opacity: 1,
             y: 0,
-            svgOrigin: KEY_PIVOT_ORIGIN,
-          });
-          gsap.set(topLetters, { opacity: 1, y: 0, scale: 1 });
-          gsap.set(bottomLetters, { opacity: 1, y: 0, scale: 1 });
-        } else {
-          gsap.set(svgEl, { attr: { viewBox: COLLAPSED_VIEWBOX } });
-          gsap.set(keyAssemblyEl, {
-            rotation: -90,
-            x: -148,
-            y: -185,
-            scale: 1,
-            svgOrigin: KEY_PIVOT_ORIGIN,
-          });
-          gsap.set(capEl, {
-            rotation: 0,
-            x: 0,
-            y: 0,
-            svgOrigin: KEY_PIVOT_ORIGIN,
-          });
-          gsap.set(topLetters, { opacity: 0, y: 34, scale: 0.92 });
-          gsap.set(bottomLetters, { opacity: 0, y: -34, scale: 0.92 });
-        }
-      };
+            duration: 0.28,
+            stagger: 0.032,
+            ease: "back.out(1.7)",
+          },
+          0.25,
+        );
+
+      timelineRef.current = tl;
+    },
+    { scope: scopeRef },
+  );
+
+  useGSAP(
+    () => {
+      const tl = timelineRef.current;
+      if (!tl) return;
 
       const prefersReducedMotion =
         typeof window !== "undefined" &&
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      if (isFirstRenderRef.current || prefersReducedMotion) {
-        isFirstRenderRef.current = false;
-        applyImmediateState(expanded);
+      if (!isInitializedRef.current || prefersReducedMotion) {
+        isInitializedRef.current = true;
+        tl.progress(expanded ? 1 : 0).pause();
         return;
       }
 
-      const tl = gsap.timeline({
-        defaults: { overwrite: "auto" },
-      });
-      activeTimelineRef.current = tl;
-
       if (expanded) {
-        // Frames 01 → 04: gira a chave de -90° (vertical) para 0° (horizontal)
-        // enquanto o viewBox abre espaço e o capelo reage com leve inércia elástica
-        tl.to(
-          svgEl,
-          {
-            attr: { viewBox: EXPANDED_VIEWBOX },
-            duration: 0.42,
-            ease: "power3.inOut",
-          },
-          0,
-        )
-          .to(
-            keyAssemblyEl,
-            {
-              rotation: 0,
-              x: 0,
-              y: 0,
-              scale: 1,
-              svgOrigin: KEY_PIVOT_ORIGIN,
-              duration: 0.44,
-              ease: "back.out(1.25)",
-            },
-            0,
-          )
-          .fromTo(
-            capEl,
-            {
-              rotation: -12,
-              y: -8,
-              svgOrigin: KEY_PIVOT_ORIGIN,
-            },
-            {
-              rotation: 0,
-              y: 0,
-              svgOrigin: KEY_PIVOT_ORIGIN,
-              duration: 0.46,
-              ease: "elastic.out(1, 0.55)",
-            },
-            0.08,
-          )
-          // Frames 05 → 06: entrada das letras de VIRA (emergindo para cima da haste)
-          // e CHAVE (emergindo para baixo da haste e encaixando nos dentes)
-          .to(
-            topLetters,
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.32,
-              stagger: 0.038,
-              ease: "back.out(1.75)",
-            },
-            0.22,
-          )
-          .to(
-            bottomLetters,
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.32,
-              stagger: 0.035,
-              ease: "back.out(1.75)",
-            },
-            0.25,
-          );
+        tl.timeScale(1).play();
       } else {
-        // Reversão rápida (Frames 06 → 01): recolhe as letras na haste e gira a chave de volta para a vertical
-        tl.to(
-          [topLetters, bottomLetters],
-          {
-            opacity: 0,
-            y: (index) => (index < topLetters.length ? 28 : -28),
-            scale: 0.92,
-            duration: 0.16,
-            ease: "power2.in",
-          },
-          0,
-        )
-          .to(
-            keyAssemblyEl,
-            {
-              rotation: -90,
-              x: -148,
-              y: -185,
-              scale: 1,
-              svgOrigin: KEY_PIVOT_ORIGIN,
-              duration: 0.36,
-              ease: "power3.inOut",
-            },
-            0.06,
-          )
-          .to(
-            capEl,
-            {
-              rotation: 0,
-              x: 0,
-              y: 0,
-              svgOrigin: KEY_PIVOT_ORIGIN,
-              duration: 0.28,
-              ease: "power2.out",
-            },
-            0.06,
-          )
-          .to(
-            svgEl,
-            {
-              attr: { viewBox: COLLAPSED_VIEWBOX },
-              duration: 0.36,
-              ease: "power3.inOut",
-            },
-            0.06,
-          );
+        tl.timeScale(1.35).reverse();
       }
     },
     { scope: scopeRef, dependencies: [expanded] },
