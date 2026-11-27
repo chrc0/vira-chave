@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DOCK_LOGO_PATHS } from "@/components/motion/dock-logo-paths";
 import { cn } from "@/lib/cn";
 
 export interface BrandLogoProps {
@@ -9,6 +10,11 @@ export interface BrandLogoProps {
   className?: string;
 }
 
+const FULL_LOGO_VIEWBOX = "55 8 640 314";
+const SOLO_KEY_VIEWBOX = "345 5 350 645";
+const SOLO_KEY_RING_BRIDGE_PATH =
+  "M446.401 207.508 C462 246 508 263 544.445 248.066 L544.506 216.437 C516 230 482 218 471.062 184.243 L439.393 187.407 Z";
+
 export function BrandLogo({
   href,
   subtitle,
@@ -17,65 +23,115 @@ export function BrandLogo({
   className,
 }: BrandLogoProps) {
   const isDock = variant === "dock";
-  const iconSize = isDock ? 18 : 20;
 
   const content = (
     <span className="inline-flex items-center gap-2.5">
       <span
         aria-hidden="true"
         className={cn(
-          "inline-flex h-9 w-9 shrink-0 items-center justify-center text-white",
+          "inline-flex shrink-0 items-center justify-center",
           isDock
-            ? "rounded-full border border-white/15 bg-white/12"
-            : "rounded-lg bg-[var(--brand-primary)] shadow-xs",
+            ? showText
+              ? "rounded-2xl bg-white px-3.5 py-1.5 shadow-sm ring-1 ring-white/25"
+              : "h-11 w-11 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-white/25"
+            : "",
         )}
       >
-        <svg
-          width={iconSize}
-          height={iconSize}
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            d="M7 20V10C7 6.68629 9.68629 4 13 4C16.3137 4 19 6.68629 19 10V20"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <circle
-            cx="13"
-            cy="10.5"
-            r="2.25"
-            stroke="var(--brand-accent)"
-            strokeWidth="2"
-          />
-          <path
-            d="M13 12.75V17.5M13 15.5H15.5"
-            stroke="var(--brand-accent)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
-      {showText ? (
-        <span className="flex flex-col leading-tight">
-          <span
+        {showText ? (
+          <svg
+            viewBox={FULL_LOGO_VIEWBOX}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
             className={cn(
-              "font-display font-bold tracking-tight whitespace-nowrap",
-              isDock
-                ? "text-sm text-white"
-                : "text-base text-[var(--ink-primary)]",
+              "w-auto select-none",
+              isDock ? "h-9 sm:h-10" : "h-9 sm:h-10",
             )}
           >
-            VIRA CHAVE
-          </span>
-          {subtitle ? (
-            <span className="text-xs font-medium text-[var(--ink-muted)]">
-              {subtitle}
-            </span>
-          ) : null}
+            <g data-word="VIRA">
+              {DOCK_LOGO_PATHS.topLetters.map((item) => (
+                <g key={`top-${item.letter}`}>
+                  {item.paths.map((sub, idx) => (
+                    <path
+                      key={idx}
+                      fill={sub.fill}
+                      fillOpacity={sub.fillOpacity}
+                      d={sub.d}
+                    />
+                  ))}
+                </g>
+              ))}
+            </g>
+
+            <g data-word="CHAVE">
+              {DOCK_LOGO_PATHS.bottomLetters.map((item) => (
+                <g key={`bottom-${item.letter}`}>
+                  {item.paths.map((sub, idx) => (
+                    <path
+                      key={idx}
+                      fill={sub.fill}
+                      fillOpacity={sub.fillOpacity}
+                      d={sub.d}
+                    />
+                  ))}
+                </g>
+              ))}
+            </g>
+
+            <g data-key-assembly>
+              {DOCK_LOGO_PATHS.key.map((sub, idx) => (
+                <path
+                  key={idx}
+                  fill={sub.fill}
+                  fillOpacity={sub.fillOpacity}
+                  d={sub.d}
+                />
+              ))}
+              <path
+                fill={DOCK_LOGO_PATHS.cap.fill}
+                d={DOCK_LOGO_PATHS.cap.d}
+              />
+            </g>
+          </svg>
+        ) : (
+          <svg
+            viewBox={SOLO_KEY_VIEWBOX}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            className="h-8 w-auto select-none"
+          >
+            <g transform="rotate(-90 518 173)">
+              {DOCK_LOGO_PATHS.key.map((sub, idx) => (
+                <path
+                  key={idx}
+                  fill={sub.fill}
+                  fillOpacity={sub.fillOpacity}
+                  d={sub.d}
+                />
+              ))}
+              <path fill="#0C5F6E" d={SOLO_KEY_RING_BRIDGE_PATH} />
+              <path
+                fill={DOCK_LOGO_PATHS.cap.fill}
+                d={DOCK_LOGO_PATHS.cap.d}
+              />
+            </g>
+          </svg>
+        )}
+      </span>
+
+      <span className="sr-only">VIRA CHAVE</span>
+
+      {showText && subtitle ? (
+        <span
+          className={cn(
+            "border-l pl-2.5 text-xs font-semibold tracking-tight",
+            isDock
+              ? "border-white/25 text-white/90"
+              : "border-[var(--border-subtle)] text-[var(--ink-muted)]",
+          )}
+        >
+          {subtitle}
         </span>
       ) : null}
     </span>
@@ -89,8 +145,8 @@ export function BrandLogo({
         title={!showText ? "VIRA CHAVE" : undefined}
         className={cn(
           isDock
-            ? "flex h-11 shrink-0 items-center rounded-full transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            : "inline-flex min-h-11 items-center rounded-lg px-1.5 py-1 transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]/35",
+            ? "inline-flex min-h-11 shrink-0 items-center rounded-2xl transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            : "inline-flex min-h-11 items-center rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]/35",
           className,
         )}
       >
