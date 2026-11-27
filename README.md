@@ -2,7 +2,7 @@
 
 > *Descubra possibilidades. Desenvolva habilidades. Construa seu caminho.*
 
-O **VIRA CHAVE** é uma plataforma educacional gratuita de descoberta profissional e desenvolvimento de habilidades, voltada para estudantes do Ensino Médio e jovens em busca de orientação para o mundo do trabalho.
+O VIRA CHAVE é uma plataforma educacional gratuita que conecta jovens às oportunidades do futuro, promovendo a descoberta vocacional, o desenvolvimento de habilidades e a preparação para o mercado de trabalho. Voltada para estudantes do Ensino Médio e jovens em busca de orientação profissional, a plataforma tem como propósito transformar incertezas em escolhas conscientes e potencial em oportunidades reais.
 
 ---
 

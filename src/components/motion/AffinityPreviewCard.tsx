@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { gsap } from "@/lib/gsap";
 
 interface AreaConfig {
   slug: string;
@@ -198,7 +197,7 @@ export function AffinityPreviewCard() {
   const animatedValuesRef = useRef<Record<string, number>>({
     ...INITIAL_SCORES,
   });
-  const masterTweenRef = useRef<gsap.core.Tween | null>(null);
+  const rafIdRef = useRef<number | null>(null);
   const dynamicStepRef = useRef<number>(0);
 
   const [targetScores, setTargetScores] =
@@ -220,24 +219,30 @@ export function AffinityPreviewCard() {
     mediaQuery.addEventListener("change", onMediaChange);
 
     const el = rootRef.current;
-    const observer =
-      el && typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            ([entry]) => {
-              setIsVisible(entry?.isIntersecting ?? false);
-            },
-            { threshold: 0.2 },
-          )
-        : null;
-
-    if (el && observer) {
-      observer.observe(el);
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return () => {
+        mediaQuery.removeEventListener("change", onMediaChange);
+        if (rafIdRef.current !== null) {
+          window.cancelAnimationFrame(rafIdRef.current);
+        }
+      };
     }
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry?.isIntersecting ?? false);
+      },
+      { threshold: 0.2 },
+    );
+
+    visibilityObserver.observe(el);
 
     return () => {
       mediaQuery.removeEventListener("change", onMediaChange);
-      observer?.disconnect();
-      masterTweenRef.current?.kill();
+      visibilityObserver.disconnect();
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
     };
   }, []);
 
@@ -257,10 +262,13 @@ export function AffinityPreviewCard() {
     };
   }, [isVisible, prefersReduced, activePreset]);
 
-  // Atualiza diretamente o DOM (SVG polygon, círculos, barras e textos) via GSAP
-  // sem disparar NENHUM re-render do React durante a animação (zero flicker/lag no mobile).
+  // Atualiza diretamente o DOM (SVG polygon, círculos, barras e textos) via rAF
+  // sem disparar NENHUM re-render do React nem puxar GSAP/Recharts para o bundle.
   useEffect(() => {
-    masterTweenRef.current?.kill();
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
 
     const syncDom = (values: Record<string, number>) => {
       if (polygonRef.current) {
@@ -296,19 +304,38 @@ export function AffinityPreviewCard() {
       return;
     }
 
-    const proxy = animatedValuesRef.current;
-    masterTweenRef.current = gsap.to(proxy, {
-      ...targetScores,
-      duration: 0.72,
-      ease: "power3.out",
-      overwrite: true,
-      onUpdate: () => {
-        syncDom(proxy);
-      },
-    });
+    const startValues = { ...animatedValuesRef.current };
+    const startTime = performance.now();
+    const durationMs = 720;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3); // power3.out
+      const current: Record<string, number> = {};
+
+      for (const area of AREAS) {
+        const from = startValues[area.slug] ?? area.initialScore;
+        const to = targetScores[area.slug] ?? area.initialScore;
+        current[area.slug] = from + (to - from) * eased;
+      }
+
+      animatedValuesRef.current = current;
+      syncDom(current);
+
+      if (progress < 1) {
+        rafIdRef.current = window.requestAnimationFrame(tick);
+      } else {
+        rafIdRef.current = null;
+      }
+    };
+
+    rafIdRef.current = window.requestAnimationFrame(tick);
 
     return () => {
-      masterTweenRef.current?.kill();
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
   }, [targetScores, prefersReduced]);
 
