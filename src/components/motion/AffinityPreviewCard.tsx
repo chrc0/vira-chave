@@ -1,14 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
-  ResponsiveContainer,
-} from "recharts";
 import { gsap } from "@/lib/gsap";
 
 interface AreaConfig {
@@ -17,8 +9,17 @@ interface AreaConfig {
   barLabel: string;
   barColor: string;
   initialScore: number;
+  labelX: number;
+  labelY: number;
+  textAnchor: "start" | "middle" | "end";
 }
 
+const CX = 160;
+const CY = 120;
+const MAX_R = 76;
+const RING_LEVELS = [0.25, 0.5, 0.75, 1] as const;
+
+// 6 eixos posicionados no sentido horário começando no topo (-90°)
 const AREAS: AreaConfig[] = [
   {
     slug: "comunicacao",
@@ -26,6 +27,9 @@ const AREAS: AreaConfig[] = [
     barLabel: "Comunicação & Conteúdo",
     barColor: "bg-[var(--brand-primary)]",
     initialScore: 74,
+    labelX: CX,
+    labelY: CY - MAX_R - 14,
+    textAnchor: "middle",
   },
   {
     slug: "design",
@@ -33,6 +37,9 @@ const AREAS: AreaConfig[] = [
     barLabel: "Design Digital",
     barColor: "bg-[var(--stage-discover-ink)]",
     initialScore: 68,
+    labelX: CX + MAX_R * Math.cos(-Math.PI / 6) + 10,
+    labelY: CY + MAX_R * Math.sin(-Math.PI / 6) + 3,
+    textAnchor: "start",
   },
   {
     slug: "negocios",
@@ -40,6 +47,9 @@ const AREAS: AreaConfig[] = [
     barLabel: "Negócios & Impacto",
     barColor: "bg-[var(--stage-learn-ink)]",
     initialScore: 62,
+    labelX: CX + MAX_R * Math.cos(Math.PI / 6) + 10,
+    labelY: CY + MAX_R * Math.sin(Math.PI / 6) + 4,
+    textAnchor: "start",
   },
   {
     slug: "saude",
@@ -47,6 +57,9 @@ const AREAS: AreaConfig[] = [
     barLabel: "Saúde & Ciência",
     barColor: "bg-[var(--stage-build-ink)]",
     initialScore: 71,
+    labelX: CX,
+    labelY: CY + MAX_R + 20,
+    textAnchor: "middle",
   },
   {
     slug: "sustentabilidade",
@@ -54,6 +67,9 @@ const AREAS: AreaConfig[] = [
     barLabel: "Sustentabilidade",
     barColor: "bg-[var(--stage-build-ink)]",
     initialScore: 58,
+    labelX: CX + MAX_R * Math.cos((5 * Math.PI) / 6) - 10,
+    labelY: CY + MAX_R * Math.sin((5 * Math.PI) / 6) + 4,
+    textAnchor: "end",
   },
   {
     slug: "tecnologia",
@@ -61,8 +77,29 @@ const AREAS: AreaConfig[] = [
     barLabel: "Tecnologia & Dados",
     barColor: "bg-[var(--stage-discover-ink)]",
     initialScore: 86,
+    labelX: CX + MAX_R * Math.cos((-5 * Math.PI) / 6) - 10,
+    labelY: CY + MAX_R * Math.sin((-5 * Math.PI) / 6) + 3,
+    textAnchor: "end",
   },
 ];
+
+const AXIS_ANGLES = AREAS.map(
+  (_, index) => -Math.PI / 2 + (index * Math.PI) / 3,
+);
+
+function getPoint(axisIndex: number, ratio: number): [number, number] {
+  const angle = AXIS_ANGLES[axisIndex];
+  const r = MAX_R * ratio;
+  return [CX + r * Math.cos(angle), CY + r * Math.sin(angle)];
+}
+
+function buildPolygonPoints(scores: Record<string, number>): string {
+  return AREAS.map((area, index) => {
+    const score = scores[area.slug] ?? area.initialScore;
+    const [x, y] = getPoint(index, Math.max(0, Math.min(100, score)) / 100);
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" ");
+}
 
 const INITIAL_SCORES: Record<string, number> = Object.fromEntries(
   AREAS.map((area) => [area.slug, area.initialScore]),
@@ -140,8 +177,24 @@ const PRESET_PROFILES: Array<{
   },
 ];
 
+const STATIC_RINGS = RING_LEVELS.map((level) =>
+  AREAS.map((_, idx) => {
+    const [x, y] = getPoint(idx, level);
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" "),
+);
+
+const STATIC_SPOKES = AREAS.map((_, idx) => {
+  const [x, y] = getPoint(idx, 1);
+  return { x2: x.toFixed(2), y2: y.toFixed(2) };
+});
+
 export function AffinityPreviewCard() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const polygonRef = useRef<SVGPolygonElement>(null);
+  const vertexRefs = useRef<Array<SVGCircleElement | null>>([]);
+  const barRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const numberRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const animatedValuesRef = useRef<Record<string, number>>({
     ...INITIAL_SCORES,
   });
@@ -149,8 +202,6 @@ export function AffinityPreviewCard() {
   const dynamicStepRef = useRef<number>(0);
 
   const [targetScores, setTargetScores] =
-    useState<Record<string, number>>(INITIAL_SCORES);
-  const [renderedScores, setRenderedScores] =
     useState<Record<string, number>>(INITIAL_SCORES);
   const [activePreset, setActivePreset] = useState<string>("auto");
   const [isVisible, setIsVisible] = useState(false);
@@ -199,39 +250,60 @@ export function AffinityPreviewCard() {
       dynamicStepRef.current =
         (dynamicStepRef.current + 1) % DYNAMIC_CYCLE_PROFILES.length;
       setTargetScores(DYNAMIC_CYCLE_PROFILES[dynamicStepRef.current]);
-    }, 3400);
+    }, 3200);
 
     return () => {
       window.clearInterval(intervalId);
     };
   }, [isVisible, prefersReduced, activePreset]);
 
-  // Interpola continuamente todas as 6 dimensões em GSAP (60fps) para que o polígono
-  // do radar, as barras e os números deslizem de forma orgânica e sem saltos.
+  // Atualiza diretamente o DOM (SVG polygon, círculos, barras e textos) via GSAP
+  // sem disparar NENHUM re-render do React durante a animação (zero flicker/lag no mobile).
   useEffect(() => {
     masterTweenRef.current?.kill();
 
+    const syncDom = (values: Record<string, number>) => {
+      if (polygonRef.current) {
+        polygonRef.current.setAttribute("points", buildPolygonPoints(values));
+      }
+
+      AREAS.forEach((area, idx) => {
+        const val = values[area.slug] ?? area.initialScore;
+        const clamped = Math.max(0, Math.min(100, val));
+        const [vx, vy] = getPoint(idx, clamped / 100);
+
+        const circleEl = vertexRefs.current[idx];
+        if (circleEl) {
+          circleEl.setAttribute("cx", vx.toFixed(2));
+          circleEl.setAttribute("cy", vy.toFixed(2));
+        }
+
+        const barEl = barRefs.current[area.slug];
+        if (barEl) {
+          barEl.style.transform = `scaleX(${(clamped / 100).toFixed(4)})`;
+        }
+
+        const numEl = numberRefs.current[area.slug];
+        if (numEl) {
+          numEl.textContent = `${Math.round(clamped)}%`;
+        }
+      });
+    };
+
     if (prefersReduced) {
       animatedValuesRef.current = { ...targetScores };
-      setRenderedScores({ ...targetScores });
+      syncDom(targetScores);
       return;
     }
 
     const proxy = animatedValuesRef.current;
     masterTweenRef.current = gsap.to(proxy, {
       ...targetScores,
-      duration: 1.15,
-      ease: "sine.inOut",
+      duration: 0.72,
+      ease: "power3.out",
       overwrite: true,
       onUpdate: () => {
-        setRenderedScores({
-          comunicacao: proxy.comunicacao,
-          design: proxy.design,
-          negocios: proxy.negocios,
-          saude: proxy.saude,
-          sustentabilidade: proxy.sustentabilidade,
-          tecnologia: proxy.tecnologia,
-        });
+        syncDom(proxy);
       },
     });
 
@@ -240,8 +312,6 @@ export function AffinityPreviewCard() {
     };
   }, [targetScores, prefersReduced]);
 
-  // Ordena pelo perfil-alvo para que as 3 áreas em destaque troquem de posição
-  // com uma transição CSS fluida de layout, sem piscar durante a interpolação.
   const topAreaSlugs = useMemo(() => {
     return [...AREAS]
       .sort(
@@ -253,11 +323,6 @@ export function AffinityPreviewCard() {
       .map((a) => a.slug);
   }, [targetScores]);
 
-  const chartData = AREAS.map((area) => ({
-    name: area.chartLabel,
-    score: Math.round(renderedScores[area.slug] ?? area.initialScore),
-  }));
-
   function handleSelectPreset(preset: (typeof PRESET_PROFILES)[number]) {
     setActivePreset(preset.id);
     if (preset.scores) {
@@ -268,6 +333,8 @@ export function AffinityPreviewCard() {
       setTargetScores(DYNAMIC_CYCLE_PROFILES[dynamicStepRef.current]);
     }
   }
+
+  const initialPoints = buildPolygonPoints(INITIAL_SCORES);
 
   return (
     <div ref={rootRef} className="space-y-4">
@@ -284,9 +351,9 @@ export function AffinityPreviewCard() {
               type="button"
               onClick={() => handleSelectPreset(preset)}
               aria-pressed={isActive}
-              className={`min-h-11 cursor-pointer rounded-full border-[1.5px] px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ease-out sm:min-h-9 sm:px-3 ${
+              className={`min-h-11 cursor-pointer rounded-full border-[1.5px] px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:min-h-9 sm:px-3 ${
                 isActive
-                  ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_28%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] text-[var(--stage-discover-ink)] shadow-2xs"
+                  ? "border-[color-mix(in_srgb,var(--stage-discover-ink)_28%,var(--stage-discover-border))] bg-[var(--stage-discover-bg)] text-[var(--stage-discover-ink)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:bg-[var(--bg-surface-subtle)] hover:text-[var(--ink-primary)]"
               }`}
             >
@@ -297,33 +364,99 @@ export function AffinityPreviewCard() {
       </div>
 
       <div
-        className="h-60 w-full"
+        className="flex h-60 w-full items-center justify-center"
         role="img"
         aria-label="Prévia interativa do mapa de afinidades em 6 áreas"
       >
-        <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="66%" data={chartData}>
-            <PolarGrid stroke="var(--chart-grid)" />
-            <PolarAngleAxis
-              dataKey="name"
-              tick={{ fill: "var(--chart-axis)", fontSize: 11, fontWeight: 500 }}
+        <svg
+          viewBox="0 0 320 240"
+          className="h-full w-full max-w-[340px] overflow-visible select-none"
+          aria-hidden="true"
+        >
+          {/* Grade hexagonal concêntrica */}
+          {STATIC_RINGS.map((ringPoints, idx) => (
+            <polygon
+              key={idx}
+              points={ringPoints}
+              fill="none"
+              stroke="var(--chart-grid)"
+              strokeWidth="1"
             />
-            <PolarRadiusAxis
-              angle={30}
-              domain={[0, 100]}
-              tick={{ fill: "var(--chart-axis)", fontSize: 9 }}
+          ))}
+
+          {/* Eixos radiais */}
+          {STATIC_SPOKES.map((spoke, idx) => (
+            <line
+              key={idx}
+              x1={CX}
+              y1={CY}
+              x2={spoke.x2}
+              y2={spoke.y2}
+              stroke="var(--chart-grid)"
+              strokeWidth="1"
             />
-            <Radar
-              name="Afinidade"
-              dataKey="score"
-              stroke="var(--chart-1)"
-              strokeWidth={2}
-              fill="var(--chart-1)"
-              fillOpacity={0.28}
-              isAnimationActive={false}
-            />
-          </RadarChart>
-        </ResponsiveContainer>
+          ))}
+
+          {/* Rótulos de escala (25, 50, 75, 100) ao longo do eixo de Design (30°) */}
+          {RING_LEVELS.map((level) => {
+            const [lx, ly] = getPoint(1, level);
+            return (
+              <text
+                key={level}
+                x={lx - 4}
+                y={ly + 8}
+                fill="var(--chart-axis)"
+                fontSize="8.5"
+                textAnchor="middle"
+              >
+                {Math.round(level * 100)}
+              </text>
+            );
+          })}
+
+          {/* Polígono animado diretamente via GSAP (0 re-renders React) */}
+          <polygon
+            ref={polygonRef}
+            points={initialPoints}
+            fill="var(--chart-1)"
+            fillOpacity="0.28"
+            stroke="var(--chart-1)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+
+          {/* Vértices do polígono */}
+          {AREAS.map((area, idx) => {
+            const [vx, vy] = getPoint(idx, area.initialScore / 100);
+            return (
+              <circle
+                key={area.slug}
+                ref={(el) => {
+                  vertexRefs.current[idx] = el;
+                }}
+                cx={vx}
+                cy={vy}
+                r="3"
+                fill="var(--chart-1)"
+              />
+            );
+          })}
+
+          {/* Rótulos das 6 áreas */}
+          {AREAS.map((area) => (
+            <text
+              key={area.slug}
+              x={area.labelX}
+              y={area.labelY}
+              textAnchor={area.textAnchor}
+              fill="var(--chart-axis)"
+              fontSize="11"
+              fontWeight="500"
+            >
+              {area.chartLabel}
+            </text>
+          ))}
+        </svg>
       </div>
 
       <div className="sr-only">
@@ -339,7 +472,9 @@ export function AffinityPreviewCard() {
             {AREAS.map((area) => (
               <tr key={area.slug}>
                 <td>{area.barLabel}</td>
-                <td>{Math.round(targetScores[area.slug] ?? area.initialScore)}%</td>
+                <td>
+                  {Math.round(targetScores[area.slug] ?? area.initialScore)}%
+                </td>
               </tr>
             ))}
           </tbody>
@@ -355,8 +490,6 @@ export function AffinityPreviewCard() {
           {AREAS.map((area) => {
             const rankIndex = topAreaSlugs.indexOf(area.slug);
             const isTop = rankIndex !== -1;
-            const currentVal = renderedScores[area.slug] ?? area.initialScore;
-            const roundedVal = Math.round(currentVal);
             const yOffset = isTop ? rankIndex * 46 : 144;
 
             return (
@@ -366,7 +499,7 @@ export function AffinityPreviewCard() {
                 style={{
                   transform: `translate3d(0, ${yOffset}px, 0)`,
                 }}
-                className={`absolute inset-x-0 top-0 space-y-1.5 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`absolute inset-x-0 top-0 space-y-1.5 will-change-[transform,opacity] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   isTop
                     ? "pointer-events-auto opacity-100"
                     : "pointer-events-none opacity-0"
@@ -374,17 +507,25 @@ export function AffinityPreviewCard() {
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)]">
                   <span>{area.barLabel}</span>
-                  <span className="font-mono tabular-nums text-[var(--ink-muted)]">
-                    {roundedVal}%
+                  <span
+                    ref={(el) => {
+                      numberRefs.current[area.slug] = el;
+                    }}
+                    className="font-mono tabular-nums text-[var(--ink-muted)]"
+                  >
+                    {area.initialScore}%
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
                   <div
+                    ref={(el) => {
+                      barRefs.current[area.slug] = el;
+                    }}
                     style={{
-                      transform: `scaleX(${Math.max(0, Math.min(1, currentVal / 100))})`,
+                      transform: `scaleX(${area.initialScore / 100})`,
                       transformOrigin: "left center",
                     }}
-                    className={`h-full w-full rounded-full ${area.barColor}`}
+                    className={`h-full w-full rounded-full will-change-transform ${area.barColor}`}
                   />
                 </div>
               </div>
