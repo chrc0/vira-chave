@@ -53,6 +53,7 @@ services:
     build:
       context: ../..
       dockerfile: Dockerfile
+      network: host
     container_name: virachave-app
     restart: unless-stopped
     logging: *default-logging
@@ -89,6 +90,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
+      network: host
     container_name: virachave-web
     restart: unless-stopped
     logging: *default-logging

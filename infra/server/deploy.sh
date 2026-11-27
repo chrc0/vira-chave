@@ -44,7 +44,7 @@ echo "==> Construindo imagens app e web a partir de ${REPO_DIR}..."
 docker compose "${COMPOSE_ARGS[@]}" build app web
 
 echo "==> Construindo imagem local de migracao (virachave-migrator)..."
-docker build --target migrator -t virachave-migrator "${REPO_DIR}"
+docker build --network=host --target migrator -t virachave-migrator "${REPO_DIR}"
 
 echo "==> Garantindo PostgreSQL saudavel antes das migrations..."
 docker compose "${COMPOSE_ARGS[@]}" up -d --wait db
