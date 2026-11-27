@@ -18,7 +18,7 @@ export interface DockBrandLogoProps {
   className?: string;
 }
 
-const COLLAPSED_VIEWBOX = "315 -140 410 560";
+const COLLAPSED_VIEWBOX = "345 5 350 645";
 const EXPANDED_VIEWBOX = "45 0 655 325";
 const KEY_PIVOT_ORIGIN = "518 173";
 
@@ -54,8 +54,9 @@ export function DockBrandLogo({
         svgEl.querySelectorAll<SVGGElement>("[data-bottom-letter]");
 
       // Estado base fechado (Frame 01):
-      // Definimos svgOrigin UMA única vez sem combinar com x/y no mesmo elemento,
-      // evitando o acúmulo de offset interno do GSAP em múltiplos hovers.
+      // Definimos svgOrigin UMA única vez sem combinar com x/y no mesmo elemento.
+      // Com pivô em (518, 173) e rotation: -90, o capelo fica no topo (y ≈ 18..175)
+      // e a haste/dentes da chave apontam para baixo (y ≈ 175..625), centralizados em x ≈ 520.
       gsap.set(svgEl, { attr: { viewBox: COLLAPSED_VIEWBOX } });
       gsap.set(keyAssemblyEl, {
         svgOrigin: KEY_PIVOT_ORIGIN,
@@ -65,16 +66,17 @@ export function DockBrandLogo({
         svgOrigin: KEY_PIVOT_ORIGIN,
         rotation: 0,
       });
-      gsap.set(topLetters, { opacity: 0, y: 34 });
-      gsap.set(bottomLetters, { opacity: 0, y: -34 });
+      gsap.set(topLetters, { autoAlpha: 0, y: 34 });
+      gsap.set(bottomLetters, { autoAlpha: 0, y: -34 });
 
       // Timeline única reversível (Frame 01 <-> Frame 06)
       const tl = gsap.timeline({ paused: true });
 
       // Frames 01 → 04: gira a chave de -90° (vertical) para 0° (horizontal)
       // enquanto o viewBox abre da chave centralizada para o logo completo
-      tl.to(
+      tl.fromTo(
         svgEl,
+        { attr: { viewBox: COLLAPSED_VIEWBOX } },
         {
           attr: { viewBox: EXPANDED_VIEWBOX },
           duration: 0.42,
@@ -82,8 +84,9 @@ export function DockBrandLogo({
         },
         0,
       )
-        .to(
+        .fromTo(
           keyAssemblyEl,
+          { rotation: -90 },
           {
             rotation: 0,
             duration: 0.42,
@@ -91,7 +94,7 @@ export function DockBrandLogo({
           },
           0,
         )
-        // Leve inércia secundária no capelo durante o giro (sem x/y para não deslocar o pivô)
+        // Leve inércia secundária no capelo durante o giro
         .to(
           capEl,
           {
@@ -105,10 +108,11 @@ export function DockBrandLogo({
         )
         // Frames 05 → 06: entrada das letras de VIRA (emergindo para cima da haste)
         // e CHAVE (emergindo para baixo da haste e encaixando nos dentes)
-        .to(
+        .fromTo(
           topLetters,
+          { autoAlpha: 0, y: 34 },
           {
-            opacity: 1,
+            autoAlpha: 1,
             y: 0,
             duration: 0.28,
             stagger: 0.035,
@@ -116,10 +120,11 @@ export function DockBrandLogo({
           },
           0.22,
         )
-        .to(
+        .fromTo(
           bottomLetters,
+          { autoAlpha: 0, y: -34 },
           {
-            opacity: 1,
+            autoAlpha: 1,
             y: 0,
             duration: 0.28,
             stagger: 0.032,
@@ -174,7 +179,7 @@ export function DockBrandLogo({
     >
       <svg
         ref={svgRef}
-        viewBox={expanded ? EXPANDED_VIEWBOX : COLLAPSED_VIEWBOX}
+        viewBox={COLLAPSED_VIEWBOX}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
@@ -186,7 +191,7 @@ export function DockBrandLogo({
             <g
               key={`top-${item.letter}`}
               data-top-letter={item.letter}
-              style={{ opacity: expanded ? 1 : 0 }}
+              className="invisible opacity-0"
             >
               {item.paths.map((sub, idx) => (
                 <path
@@ -206,7 +211,7 @@ export function DockBrandLogo({
             <g
               key={`bottom-${item.letter}`}
               data-bottom-letter={item.letter}
-              style={{ opacity: expanded ? 1 : 0 }}
+              className="invisible opacity-0"
             >
               {item.paths.map((sub, idx) => (
                 <path
